@@ -676,7 +676,16 @@ function renderSegmentBreak() {
       <h3 style="margin:0 0 .5rem;">${segStart + 1}~${current + 1}번 완료!</h3>
       <p style="color:var(--text-mid);margin:0 0 1.5rem;">이번 구간 정답 ${correctCount} / ${SEGMENT_SIZE}</p>
       <button class="btn btn-primary btn-lg" onclick="goToNextSegment()">다음 ${SEGMENT_SIZE}문제 이어풀기 →</button>
+      <div class="segment-break-ad" style="margin:2.25rem 0 0;min-height:100px;">
+        <ins class="adsbygoogle"
+             style="display:block"
+             data-ad-client="ca-pub-6464921081676309"
+             data-ad-slot="6255378195"
+             data-ad-format="auto"
+             data-full-width-responsive="true"></ins>
+      </div>
     </div>`;
+  try { (window.adsbygoogle = window.adsbygoogle || []).push({}); } catch (e) {}
 }
 
 function goToNextSegment() {
