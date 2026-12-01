@@ -2893,7 +2893,7 @@ def make_page(exam):
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css?v=3">
+  <link rel="stylesheet" href="css/style.css?v=4">
   <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-6464921081676309" crossorigin="anonymous"></script>
 {jsonld}
 {ADBLOCK_RECOVERY_TAG}
@@ -3021,6 +3021,8 @@ def make_page(exam):
 
       {exam["info"]}
 
+      {exam.get("passrate_html", "")}
+
 {lnks}
 
       <section aria-label="풀기 방식 선택">
@@ -3106,6 +3108,87 @@ def make_page(exam):
 <script src="js/ad-dev-placeholder.js"></script>
 </body>
 </html>'''
+
+
+# ── 합격률 추이 (한국산업인력공단 15089380, stats/passrate.json) ─────────────
+import re as _re
+_PR_PATH = OUT_DIR / "stats" / "passrate.json"
+_PR = _json.loads(_PR_PATH.read_text(encoding="utf-8")) if _PR_PATH.exists() else {}
+
+
+def _pn(s):
+    return _re.sub(r"[\s·ㆍ()_]|분야|필기|모의고사|기출", "", s)
+
+
+_PR_INDEX = {}
+for _k in _PR:
+    _PR_INDEX.setdefault(_pn(_k), _k)
+
+
+def _pr_match(label):
+    for c in (label, label.replace(" 필기", "")):
+        k = _PR_INDEX.get(_pn(c))
+        if k:
+            return k
+    return None
+
+
+def _rate(a):
+    return (100.0 * a[1] / a[0]) if a[0] else None
+
+
+def _fmt(n):
+    return f"{n:,}"
+
+
+def _pct(v):
+    return "-" if v is None else f"{v:.1f}%"
+
+
+def passrate_block(exam):
+    name = _pr_match(exam["label"])
+    if not name:
+        return "", None
+    d = _PR[name]["y"]
+    years = sorted(d, reverse=True)[:10]
+    rows = []
+    for y in years:
+        w, pr, n = d[y]["w"], d[y]["p"], d[y].get("n", 0)
+        rows.append(f"<tr><td>{y}년</td><td>{n}회</td><td>{_fmt(w[0])}</td><td>{_fmt(w[1])}</td><td><b>{_pct(_rate(w))}</b></td>"
+                    f"<td>{_fmt(pr[0]) if pr[0] else '-'}</td><td><b>{_pct(_rate(pr)) if pr[0] else '-'}</b></td></tr>")
+    ly = years[0]
+    w = d[ly]["w"]
+    allw = [0, 0]
+    for y in years:
+        allw[0] += d[y]["w"][0]; allw[1] += d[y]["w"][1]
+    avg = _rate(allw)
+    best = max(years, key=lambda y: _rate(d[y]["w"]) or 0)
+    worst = min(years, key=lambda y: _rate(d[y]["w"]) if d[y]["w"][0] else 999)
+    lab = _re.sub(r"_(.+)$", lambda m: "(" + m.group(1) + ")", exam["label"].replace(" 필기", ""))
+    note = (f"{ly}년 {lab} 필기시험은 {_fmt(w[0])}명이 응시해 {_fmt(w[1])}명이 합격, 합격률 {_pct(_rate(w))}였습니다. "
+            f"최근 {len(years)}개년 평균 필기 합격률은 {_pct(avg)}이고, 가장 높았던 해는 {best}년({_pct(_rate(d[best]['w']))}), 가장 낮았던 해는 {worst}년({_pct(_rate(d[worst]['w']))})입니다.")
+    html = f"""<div class="exam-info-box">
+        <h2 class="section-title">{lab} 합격률·응시자 추이</h2>
+        <p style="font-size:.9rem;color:var(--text-mid);margin:.2rem 0 .8rem;line-height:1.6;">{note}</p>
+        <div style="overflow-x:auto;"><table class="info-table">
+          <tr><th style="width:auto">연도</th><th style="width:auto">시행</th><th style="width:auto">필기 응시</th><th style="width:auto">필기 합격</th><th style="width:auto">필기 합격률</th><th style="width:auto">실기 응시</th><th style="width:auto">실기 합격률</th></tr>
+          {"".join(rows)}
+        </table></div>
+        <p style="font-size:.78rem;color:var(--text-mid);margin-top:.6rem;">출처: 한국산업인력공단 「연도별 회별 국가기술자격 합격률」(공공데이터포털). 연도별 합계이며 해당 연도에 시행된 모든 회차를 합산했습니다. 최신 연도는 일부 회차가 반영되지 않았을 수 있습니다.</p>
+      </div>"""
+    faq = (f"{lab} 합격률은 얼마인가요?",
+           f"한국산업인력공단 자료 기준 {ly}년 {lab} 필기 합격률은 {_pct(_rate(w))}(응시 {_fmt(w[0])}명, 합격 {_fmt(w[1])}명)이고, 최근 {len(years)}개년 평균은 {_pct(avg)}입니다.")
+    return html, faq
+
+
+_pr_n = 0
+for _e in EXAMS:
+    _h, _f = passrate_block(_e)
+    if _h:
+        _e["passrate_html"] = _h
+        _e["faq"] = list(_e["faq"]) + [_f]
+        _pr_n += 1
+print(f"합격률 블록 적용: {_pr_n}/{len(EXAMS)}")
 
 # ── 파일 생성 ──────────────────────────────────────────
 
