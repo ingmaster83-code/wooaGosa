@@ -1,7 +1,7 @@
 /**
  * WooaGosa Service Worker – 오프라인 캐싱
  */
-const CACHE_NAME = 'wooagosa-v15';
+const CACHE_NAME = 'wooagosa-v16';
 const PRECACHE = [
   '/',
   '/index.html',

@@ -87,6 +87,10 @@ window.__h82AlnkH6D91__("WyJwdWItNjQ2NDkyMTA4MTY3NjMwOSIsW251bGwsbnVsbCxudWxsLCJ
     .answer-feedback.is-correct { background: #ECFDF5; color: #059669; border: 1px solid #A7F3D0; }
     .answer-feedback.is-wrong { background: #FEF2F2; color: #DC2626; border: 1px solid #FECACA; }
     .answer-feedback.fade-out { opacity: 0; }
+    /* 상단 광고: 위 버튼과 간격 + 광고 표시 (잘못 누름 방지) */
+    main > .mobile-top-ad { margin: 24px 0 8px; border-top: 1px solid var(--border); }
+    .mobile-top-ad .ad-label { font-size: .72rem; color: #8a94a6; line-height: 1; margin-bottom: 6px; }
+    .mobile-top-ad:has(ins[data-ad-status="unfilled"]) .ad-label { display: none; }
     @keyframes answerFeedbackPop {
       0% { transform: scale(.9); opacity: 0; }
       100% { transform: scale(1); opacity: 1; }
@@ -121,6 +125,7 @@ window.__h82AlnkH6D91__("WyJwdWItNjQ2NDkyMTA4MTY3NjMwOSIsW251bGwsbnVsbCxudWxsLCJ
 
   <!-- 상단 광고: 애드센스(다른 페이지들과 동일한 표준 슬롯) -->
   <div class="mobile-top-ad">
+    <div class="ad-label">광고</div>
     <ins class="adsbygoogle"
          style="display:block;width:100%;height:100px"
          data-ad-client="ca-pub-6464921081676309"
